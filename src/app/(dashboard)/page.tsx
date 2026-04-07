@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { GlobalFilter } from './_components/GlobalFilter'
+import { KPISummaryCards } from './_components/KPISummaryCards'
 import { DailyTrendChart } from '@/features/daily-trend-chart/ui/DailyTrendChart'
 import { PlatformDonutChart } from '@/features/platform-donut-chart/ui/PlatformDonutChart'
 import { CampaignRankingChart } from '@/features/campaign-ranking-chart/ui/CampaignRankingChart'
@@ -12,23 +13,20 @@ export default function DashboardPage() {
   const [isModalOpen, setIsModalOpen] = useState(false)
 
   return (
-    <div className="max-w-screen-xl mx-auto px-6 py-8 space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">캠페인 대시보드</h1>
-      </div>
-
+    <main className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
       {/* 글로벌 필터 */}
       <GlobalFilter />
 
-      {/* 차트 영역 */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-          <DailyTrendChart />
-        </div>
-        <div className="space-y-6">
-          <PlatformDonutChart />
-          <CampaignRankingChart />
-        </div>
+      {/* KPI 요약 카드 */}
+      <KPISummaryCards />
+
+      {/* 일별 추이 — 전체 너비 */}
+      <DailyTrendChart />
+
+      {/* 플랫폼 성과 + 캠페인 랭킹 — 50/50 */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <PlatformDonutChart />
+        <CampaignRankingChart />
       </div>
 
       {/* 캠페인 테이블 */}
@@ -39,6 +37,6 @@ export default function DashboardPage() {
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
       />
-    </div>
+    </main>
   )
 }

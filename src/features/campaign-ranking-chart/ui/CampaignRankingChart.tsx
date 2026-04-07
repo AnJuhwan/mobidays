@@ -14,6 +14,7 @@ import { useCampaignRankingData, type RankingMetric } from '../model/useCampaign
 import { formatNumber, formatPercent } from '@/shared/lib/format'
 
 const RANK_COLORS = ['#f59e0b', '#94a3b8', '#cd7c3e']
+const RANK_LABELS = ['1위', '2위', '3위']
 
 function formatMetricValue(value: number, metric: RankingMetric): string {
   if (metric === 'CPC') return formatNumber(Math.round(value)) + '원'
@@ -25,9 +26,14 @@ export function CampaignRankingChart() {
     useCampaignRankingData()
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-base font-semibold text-gray-900">캠페인 랭킹 Top3</h2>
+    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 flex flex-col">
+      <div className="flex items-center justify-between mb-5">
+        <div>
+          <h2 className="text-sm font-semibold text-gray-900">캠페인 랭킹 Top 3</h2>
+          <p className="text-xs text-gray-400 mt-0.5">
+            {activeMetric === 'CPC' ? '낮을수록' : '높을수록'} 상위 랭킹
+          </p>
+        </div>
         <div className="flex gap-1">
           {(Object.keys(metricLabels) as RankingMetric[]).map((metric) => (
             <button
@@ -36,7 +42,7 @@ export function CampaignRankingChart() {
               className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
                 activeMetric === metric
                   ? 'bg-amber-500 text-white border-amber-500'
-                  : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
+                  : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50'
               }`}
             >
               {metricLabels[metric]}
@@ -46,52 +52,84 @@ export function CampaignRankingChart() {
       </div>
 
       {isLoading ? (
-        <div className="h-48 flex items-center justify-center text-gray-400 text-sm">로딩 중...</div>
+        <div className="flex-1 flex items-center justify-center min-h-70">
+          <div className="w-6 h-6 border-2 border-gray-200 border-t-amber-500 rounded-full animate-spin" />
+        </div>
       ) : chartData.length === 0 ? (
-        <div className="h-48 flex items-center justify-center text-gray-400 text-sm">
+        <div className="flex-1 flex items-center justify-center min-h-70 text-sm text-gray-400">
           데이터가 없습니다
         </div>
       ) : (
-        <>
-          <ResponsiveContainer width="100%" height={180}>
-            <BarChart data={chartData} margin={{ top: 5, right: 20, left: 10, bottom: 5 }} layout="vertical">
-              <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-              <XAxis type="number" tick={{ fontSize: 11 }} tickFormatter={(v) => formatNumber(Math.round(v))} />
+        <div className="flex flex-col gap-5">
+          <ResponsiveContainer width="100%" height={200}>
+            <BarChart
+              data={chartData}
+              layout="vertical"
+              margin={{ top: 0, right: 16, left: 8, bottom: 0 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
+              <XAxis
+                type="number"
+                tick={{ fontSize: 11, fill: '#94a3b8' }}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={(v) => formatNumber(Math.round(v))}
+              />
               <YAxis
                 type="category"
                 dataKey="name"
-                width={120}
-                tick={{ fontSize: 11 }}
-                tickFormatter={(v: string) => (v.length > 12 ? v.slice(0, 12) + '…' : v)}
+                width={110}
+                tick={{ fontSize: 11, fill: '#64748b' }}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={(v: string) => (v.length > 11 ? v.slice(0, 11) + '…' : v)}
               />
               <Tooltip
-                formatter={(value) => [formatMetricValue(Number(value), activeMetric), activeMetric]}
+                formatter={(value) => [
+                  formatMetricValue(Number(value), activeMetric),
+                  activeMetric,
+                ]}
+                contentStyle={{
+                  borderRadius: '8px',
+                  border: '1px solid #e2e8f0',
+                  boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+                }}
               />
-              <Bar dataKey="value" name={activeMetric} radius={[0, 4, 4, 0]}>
+              <Bar dataKey="value" name={activeMetric} radius={[0, 6, 6, 0]} barSize={28}>
                 {chartData.map((_, idx) => (
                   <Cell key={idx} fill={RANK_COLORS[idx] ?? '#6b7280'} />
                 ))}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
-          <div className="mt-3 space-y-1.5">
+
+          {/* 순위 리스트 */}
+          <div className="space-y-2">
             {chartData.map(({ id, name, platform, value }, idx) => (
-              <div key={id} className="flex items-center justify-between text-sm">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="w-5 h-5 rounded-full flex items-center justify-center text-white text-xs font-bold"
-                    style={{ backgroundColor: RANK_COLORS[idx] }}
-                  >
-                    {idx + 1}
-                  </span>
-                  <span className="text-gray-700 truncate max-w-[150px]">{name}</span>
-                  <span className="text-xs text-gray-400">{platform}</span>
+              <div
+                key={id}
+                className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-gray-50"
+              >
+                <span
+                  className="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0"
+                  style={{ backgroundColor: RANK_COLORS[idx] }}
+                >
+                  {idx + 1}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-gray-800 truncate">{name}</p>
+                  <p className="text-xs text-gray-400">{platform} · {RANK_LABELS[idx]}</p>
                 </div>
-                <span className="font-medium text-gray-900">{formatMetricValue(value, activeMetric)}</span>
+                <span
+                  className="text-sm font-bold shrink-0"
+                  style={{ color: RANK_COLORS[idx] }}
+                >
+                  {formatMetricValue(value, activeMetric)}
+                </span>
               </div>
             ))}
           </div>
-        </>
+        </div>
       )}
     </div>
   )

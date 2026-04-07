@@ -23,17 +23,20 @@ export function DailyTrendChart() {
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-base font-semibold text-gray-900">일별 추이</h2>
+      <div className="flex items-center justify-between mb-5">
+        <div>
+          <h2 className="text-sm font-semibold text-gray-900">일별 추이</h2>
+          <p className="text-xs text-gray-400 mt-0.5">필터 기간 내 일별 집계 데이터</p>
+        </div>
         <div className="flex gap-2">
           {(Object.keys(metricLabels) as TrendMetric[]).map((metric) => (
             <button
               key={metric}
               onClick={() => toggleMetric(metric)}
-              className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                 activeMetrics.has(metric)
                   ? 'text-white border-transparent'
-                  : 'bg-white text-gray-500 border-gray-300'
+                  : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50'
               }`}
               style={
                 activeMetrics.has(metric)
@@ -41,6 +44,10 @@ export function DailyTrendChart() {
                   : {}
               }
             >
+              <span
+                className="w-1.5 h-1.5 rounded-full"
+                style={{ backgroundColor: activeMetrics.has(metric) ? 'white' : METRIC_COLORS[metric] }}
+              />
               {metricLabels[metric]}
             </button>
           ))}
@@ -48,19 +55,39 @@ export function DailyTrendChart() {
       </div>
 
       {isLoading ? (
-        <div className="h-64 flex items-center justify-center text-gray-400 text-sm">로딩 중...</div>
+        <div className="h-72 flex items-center justify-center">
+          <div className="flex flex-col items-center gap-2 text-gray-400">
+            <div className="w-6 h-6 border-2 border-gray-200 border-t-blue-500 rounded-full animate-spin" />
+            <span className="text-xs">데이터 로딩 중...</span>
+          </div>
+        </div>
       ) : chartData.length === 0 ? (
-        <div className="h-64 flex items-center justify-center text-gray-400 text-sm">
-          해당 기간의 데이터가 없습니다
+        <div className="h-72 flex flex-col items-center justify-center text-gray-400 gap-2">
+          <svg className="w-10 h-10 text-gray-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75Z" />
+          </svg>
+          <span className="text-sm">해당 기간의 데이터가 없습니다</span>
         </div>
       ) : (
-        <ResponsiveContainer width="100%" height={280}>
+        <ResponsiveContainer width="100%" height={320}>
           <LineChart data={chartData} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-            <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-            <YAxis tickFormatter={(v) => formatNumber(v)} tick={{ fontSize: 11 }} width={70} />
-            <Tooltip formatter={(value) => formatNumber(Number(value))} />
-            <Legend />
+            <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+            <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+            <YAxis
+              tickFormatter={(v) => formatNumber(v)}
+              tick={{ fontSize: 11, fill: '#94a3b8' }}
+              axisLine={false}
+              tickLine={false}
+              width={72}
+            />
+            <Tooltip
+              formatter={(value) => formatNumber(Number(value))}
+              contentStyle={{ borderRadius: '8px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+              labelStyle={{ fontWeight: 600, color: '#1e293b', marginBottom: 4 }}
+            />
+            <Legend
+              wrapperStyle={{ paddingTop: 16, fontSize: 12 }}
+            />
             {activeMetrics.has('impressions') && (
               <Line
                 type="monotone"
@@ -69,6 +96,7 @@ export function DailyTrendChart() {
                 stroke={METRIC_COLORS.impressions}
                 dot={false}
                 strokeWidth={2}
+                activeDot={{ r: 4, strokeWidth: 0 }}
               />
             )}
             {activeMetrics.has('clicks') && (
@@ -79,6 +107,7 @@ export function DailyTrendChart() {
                 stroke={METRIC_COLORS.clicks}
                 dot={false}
                 strokeWidth={2}
+                activeDot={{ r: 4, strokeWidth: 0 }}
               />
             )}
           </LineChart>
