@@ -12,6 +12,8 @@ import {
 } from 'recharts'
 import { useCampaignRankingData, type RankingMetric } from '../model/useCampaignRankingData'
 import { formatNumber, formatPercent } from '@/shared/lib/format'
+import { Button } from '@/components/ui/button'
+import { exportToCsv } from '@/shared/lib/exportCsv'
 
 const RANK_COLORS = ['#f59e0b', '#94a3b8', '#cd7c3e']
 const RANK_LABELS = ['1위', '2위', '3위']
@@ -34,7 +36,7 @@ export function CampaignRankingChart() {
             {activeMetric === 'CPC' ? '낮을수록' : '높을수록'} 상위 랭킹
           </p>
         </div>
-        <div className="flex gap-1">
+        <div className="flex items-center gap-1">
           {(Object.keys(metricLabels) as RankingMetric[]).map((metric) => (
             <button
               key={metric}
@@ -48,6 +50,23 @@ export function CampaignRankingChart() {
               {metricLabels[metric]}
             </button>
           ))}
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            onClick={() =>
+              exportToCsv('캠페인_랭킹', [
+                { header: '캠페인명', accessor: (r: { id: string; name: string; platform: string; value: number }) => r.name },
+                { header: '매체', accessor: (r) => r.platform },
+                { header: activeMetric, accessor: (r) => r.value },
+              ], chartData)
+            }
+            title="CSV 다운로드"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+          </Button>
         </div>
       </div>
 

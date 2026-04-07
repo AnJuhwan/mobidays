@@ -12,6 +12,8 @@ import {
 } from 'recharts'
 import { useDailyTrendData, type TrendMetric } from '../model/useDailyTrendData'
 import { formatNumber } from '@/shared/lib/format'
+import { Button } from '@/components/ui/button'
+import { exportToCsv } from '@/shared/lib/exportCsv'
 
 const METRIC_COLORS: Record<TrendMetric, string> = {
   impressions: '#3b82f6',
@@ -28,7 +30,7 @@ export function DailyTrendChart() {
           <h2 className="text-sm font-semibold text-gray-900">일별 추이</h2>
           <p className="text-xs text-gray-400 mt-0.5">필터 기간 내 일별 집계 데이터</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
           {(Object.keys(metricLabels) as TrendMetric[]).map((metric) => (
             <button
               key={metric}
@@ -51,6 +53,23 @@ export function DailyTrendChart() {
               {metricLabels[metric]}
             </button>
           ))}
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            onClick={() =>
+              exportToCsv('일별_추이', [
+                { header: '날짜', accessor: (r: { date: string; impressions: number; clicks: number }) => r.date },
+                { header: '노출수', accessor: (r) => r.impressions },
+                { header: '클릭수', accessor: (r) => r.clicks },
+              ], chartData)
+            }
+            title="CSV 다운로드"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+          </Button>
         </div>
       </div>
 

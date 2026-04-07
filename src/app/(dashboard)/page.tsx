@@ -14,8 +14,10 @@ export default function DashboardPage() {
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
-      {/* 글로벌 필터 */}
-      <GlobalFilter />
+      {/* 글로벌 필터 — sticky: 헤더(h-14 + safe-area) 바로 아래 고정 */}
+      <div className="sticky top-14 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 pb-3 bg-slate-50/95 backdrop-blur-sm supports-backdrop-filter:bg-slate-50/80">
+        <GlobalFilter />
+      </div>
 
       {/* KPI 요약 카드 */}
       <KPISummaryCards />

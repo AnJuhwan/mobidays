@@ -1,6 +1,7 @@
 'use client'
 
-import { useCampaignTable, type SortKey, PAGE_SIZE_OPTIONS, type PageSizeOption } from '../model/useCampaignTable'
+import { useState } from 'react'
+import { useCampaignTable, type SortKey, type CampaignRow, PAGE_SIZE_OPTIONS, type PageSizeOption } from '../model/useCampaignTable'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -16,6 +17,7 @@ import { formatKRW, formatPercent, formatNumber } from '@/shared/lib/format'
 import { formatDateDisplay } from '@/shared/lib/date'
 import { LoadingSpinner } from '@/shared/ui/LoadingSpinner'
 import { cn } from '@/lib/utils'
+import { exportToCsv } from '@/shared/lib/exportCsv'
 import type { CampaignStatus } from '@/entities/campaign'
 import type { SortDir } from '../model/useCampaignTable'
 
@@ -76,8 +78,36 @@ export function CampaignTable({ onRegister }: { onRegister: () => void }) {
     selectedIds, toggleSelect, toggleSelectAll,
     bulkStatus, setBulkStatus, applyBulkStatus, isUpdating,
     searchQuery, handleSearch,
-    isLoading, allCount,
+    isLoading,
   } = useCampaignTable()
+
+  const [pinnedCols, setPinnedCols] = useState<Set<string>>(new Set(['name']))
+
+  const togglePin = (col: string) => {
+    setPinnedCols((prev) => {
+      const next = new Set(prev)
+      if (next.has(col)) { next.delete(col) } else { next.add(col) }
+      return next
+    })
+  }
+
+  const handleExport = () => {
+    const exportRows = selectedIds.size > 0
+      ? rows.filter((r) => selectedIds.has(r.id))
+      : rows
+
+    exportToCsv('캠페인_데이터', [
+      { header: '캠페인명', accessor: (r: CampaignRow) => r.name },
+      { header: '상태', accessor: (r: CampaignRow) => STATUS_LABELS[r.status] },
+      { header: '매체', accessor: (r: CampaignRow) => r.platform },
+      { header: '시작일', accessor: (r: CampaignRow) => r.startDate ?? '-' },
+      { header: '종료일', accessor: (r: CampaignRow) => r.endDate ?? '-' },
+      { header: '집행금액(원)', accessor: (r: CampaignRow) => r.totalCost },
+      { header: 'CTR(%)', accessor: (r: CampaignRow) => r.ctr.toFixed(2) },
+      { header: 'CPC(원)', accessor: (r: CampaignRow) => Math.round(r.cpc) },
+      { header: 'ROAS(%)', accessor: (r: CampaignRow) => r.roas.toFixed(0) },
+    ], exportRows)
+  }
 
   return (
     <div className="bg-card rounded-xl border border-border shadow-xs overflow-hidden">
@@ -96,9 +126,9 @@ export function CampaignTable({ onRegister }: { onRegister: () => void }) {
           />
         </div>
 
-        {/* 건수 표시 */}
+        {/* 건수 표시: 현재 페이지 표시 건수 / 필터 결과 전체 */}
         <span className="text-xs text-muted-foreground whitespace-nowrap">
-          {totalCount} / {allCount}건
+          {rows.length} / {totalCount}건
         </span>
 
         {/* 페이지당 표시 건수 */}
@@ -118,6 +148,12 @@ export function CampaignTable({ onRegister }: { onRegister: () => void }) {
 
         <Button size="sm" onClick={onRegister} className="whitespace-nowrap ml-auto">
           캠페인 등록
+        </Button>
+        <Button size="sm" variant="outline" onClick={handleExport} className="whitespace-nowrap gap-1.5">
+          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          {selectedIds.size > 0 ? `선택 ${selectedIds.size}건` : '전체'} 내보내기
         </Button>
       </div>
 
@@ -155,8 +191,27 @@ export function CampaignTable({ onRegister }: { onRegister: () => void }) {
                 />
               </th>
               {/* 캠페인명 — 좌측 고정 */}
-              <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider whitespace-nowrap bg-muted/40">
-                캠페인명
+              <th
+                className={cn(
+                  'px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider whitespace-nowrap bg-muted/40 group',
+                  pinnedCols.has('name') && 'sticky left-10 z-20 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]'
+                )}
+              >
+                <div className="flex items-center gap-1">
+                  캠페인명
+                  <button
+                    onClick={() => togglePin('name')}
+                    className={cn(
+                      'opacity-0 group-hover:opacity-100 transition-opacity rounded p-0.5',
+                      pinnedCols.has('name') && 'opacity-100 text-primary'
+                    )}
+                    title={pinnedCols.has('name') ? '고정 해제' : '열 고정'}
+                  >
+                    <svg className="w-3 h-3" fill={pinnedCols.has('name') ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                    </svg>
+                  </button>
+                </div>
               </th>
               <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider whitespace-nowrap bg-muted/40">
                 상태
@@ -192,7 +247,10 @@ export function CampaignTable({ onRegister }: { onRegister: () => void }) {
                     />
                   </td>
                   {/* 캠페인명 — 줄 안 깨지고 말줄임 */}
-                  <td className="px-4 py-3 max-w-50">
+                  <td className={cn(
+                    'px-4 py-3 max-w-50 bg-card',
+                    pinnedCols.has('name') && 'sticky left-10 z-10 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]'
+                  )}>
                     <span className="font-medium text-foreground block truncate" title={row.name}>
                       {row.name}
                     </span>
