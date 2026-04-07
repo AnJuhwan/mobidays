@@ -1,6 +1,8 @@
 'use client'
 
 import { useFilterStore } from '@/shared/store/filterStore'
+import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
 import type { Platform } from '@/entities/campaign'
 
 const PLATFORM_OPTIONS: { value: Platform; label: string }[] = [
@@ -14,24 +16,18 @@ export function PlatformFilter() {
 
   return (
     <div className="flex items-center gap-2">
-      <label className="text-sm font-medium text-gray-700 whitespace-nowrap">매체</label>
+      <Label className="text-muted-foreground whitespace-nowrap text-xs">매체</Label>
       <div className="flex gap-1">
-        {PLATFORM_OPTIONS.map(({ value, label }) => {
-          const isActive = platforms.includes(value)
-          return (
-            <button
-              key={value}
-              onClick={() => togglePlatform(value)}
-              className={`px-3 py-1.5 rounded-md text-sm border transition-colors ${
-                isActive
-                  ? 'bg-indigo-600 text-white border-indigo-600'
-                  : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
-              }`}
-            >
-              {label}
-            </button>
-          )
-        })}
+        {PLATFORM_OPTIONS.map(({ value, label }) => (
+          <Button
+            key={value}
+            size="sm"
+            variant={platforms.includes(value) ? 'default' : 'outline'}
+            onClick={() => togglePlatform(value)}
+          >
+            {label}
+          </Button>
+        ))}
       </div>
     </div>
   )

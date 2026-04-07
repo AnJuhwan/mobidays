@@ -2,174 +2,166 @@
 
 import { useEffect } from 'react'
 import { useCampaignRegister } from '../model/useCampaignRegister'
+import { useScrollLock } from '@/shared/hooks/useScrollLock'
+import {
+  DialogRoot,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogBody,
+  DialogClose,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Button } from '@/components/ui/button'
+import {
+  SelectRoot,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from '@/components/ui/select'
 import type { Platform } from '@/entities/campaign'
 
 const PLATFORM_OPTIONS: Platform[] = ['Google', 'Meta', 'Naver']
+
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null
+  return <p className="mt-1 text-xs text-destructive">{message}</p>
+}
 
 interface Props {
   open: boolean
   onClose: () => void
 }
 
-function FieldError({ message }: { message?: string }) {
-  if (!message) return null
-  return <p className="mt-1 text-xs text-red-500">{message}</p>
-}
-
 export function CampaignRegisterModal({ open, onClose }: Props) {
   const { form, errors, setField, submit, reset, isSubmitting } = useCampaignRegister(onClose)
+
+  // iOS Safari 포함 모든 브라우저에서 모달 열릴 때 스크롤 잠금
+  useScrollLock(open)
 
   useEffect(() => {
     if (!open) reset()
   }, [open, reset])
 
-  if (!open) return null
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md mx-4 p-6">
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-semibold text-gray-900">캠페인 등록</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-xl leading-none"
-          >
-            ✕
-          </button>
-        </div>
+    <DialogRoot open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="w-[calc(100%-2rem)] sm:w-full">
+        <DialogHeader>
+          <DialogTitle>캠페인 등록</DialogTitle>
+          <DialogClose asChild>
+            <Button variant="ghost" size="icon-sm" aria-label="닫기">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+            </Button>
+          </DialogClose>
+        </DialogHeader>
 
-        <div className="space-y-4">
+        <DialogBody>
           {/* 캠페인명 */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              캠페인명 <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
+          <div className="space-y-1.5">
+            <Label>캠페인명 <span className="text-destructive">*</span></Label>
+            <Input
               value={form.name}
               onChange={(e) => setField('name', e.target.value)}
               placeholder="2자 ~ 100자"
-              className={`w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                errors.name ? 'border-red-400' : 'border-gray-300'
-              }`}
+              aria-invalid={!!errors.name}
             />
             <FieldError message={errors.name} />
           </div>
 
           {/* 광고 매체 */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              광고 매체 <span className="text-red-500">*</span>
-            </label>
-            <select
+          <div className="space-y-1.5">
+            <Label>광고 매체 <span className="text-destructive">*</span></Label>
+            <SelectRoot
               value={form.platform}
-              onChange={(e) => setField('platform', e.target.value as Platform)}
-              className={`w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                errors.platform ? 'border-red-400' : 'border-gray-300'
-              }`}
+              onValueChange={(v) => setField('platform', v as Platform)}
             >
-              <option value="">선택해주세요</option>
-              {PLATFORM_OPTIONS.map((p) => (
-                <option key={p} value={p}>{p}</option>
-              ))}
-            </select>
+              <SelectTrigger aria-invalid={!!errors.platform} className="w-full">
+                <SelectValue placeholder="선택해주세요" />
+              </SelectTrigger>
+              <SelectContent>
+                {PLATFORM_OPTIONS.map((p) => (
+                  <SelectItem key={p} value={p}>{p}</SelectItem>
+                ))}
+              </SelectContent>
+            </SelectRoot>
             <FieldError message={errors.platform} />
           </div>
 
           {/* 예산 */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              예산 (원) <span className="text-red-500">*</span>
-            </label>
-            <input
+          <div className="space-y-1.5">
+            <Label>예산 (원) <span className="text-destructive">*</span></Label>
+            <Input
               type="number"
+              inputMode="numeric"
               value={form.budget}
               onChange={(e) => setField('budget', e.target.value)}
               placeholder="100 ~ 1,000,000,000"
               min={100}
               max={1_000_000_000}
-              className={`w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                errors.budget ? 'border-red-400' : 'border-gray-300'
-              }`}
+              aria-invalid={!!errors.budget}
             />
             <FieldError message={errors.budget} />
           </div>
 
           {/* 집행 금액 */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              집행 금액 (원) <span className="text-red-500">*</span>
-            </label>
-            <input
+          <div className="space-y-1.5">
+            <Label>집행 금액 (원) <span className="text-destructive">*</span></Label>
+            <Input
               type="number"
+              inputMode="numeric"
               value={form.cost}
               onChange={(e) => setField('cost', e.target.value)}
               placeholder="0 ~ 예산 이하"
               min={0}
               max={1_000_000_000}
-              className={`w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                errors.cost ? 'border-red-400' : 'border-gray-300'
-              }`}
+              aria-invalid={!!errors.cost}
             />
             <FieldError message={errors.cost} />
           </div>
 
           {/* 시작일 / 종료일 */}
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                시작일 <span className="text-red-500">*</span>
-              </label>
-              <input
+            <div className="space-y-1.5">
+              <Label>시작일 <span className="text-destructive">*</span></Label>
+              <Input
                 type="date"
                 value={form.startDate}
                 onChange={(e) => setField('startDate', e.target.value)}
-                className={`w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                  errors.startDate ? 'border-red-400' : 'border-gray-300'
-                }`}
+                aria-invalid={!!errors.startDate}
               />
               <FieldError message={errors.startDate} />
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                종료일 <span className="text-red-500">*</span>
-              </label>
-              <input
+            <div className="space-y-1.5">
+              <Label>종료일 <span className="text-destructive">*</span></Label>
+              <Input
                 type="date"
                 value={form.endDate}
                 min={form.startDate || undefined}
                 onChange={(e) => setField('endDate', e.target.value)}
-                className={`w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                  errors.endDate ? 'border-red-400' : 'border-gray-300'
-                }`}
+                aria-invalid={!!errors.endDate}
               />
               <FieldError message={errors.endDate} />
             </div>
           </div>
 
           {/* 상태 고정 안내 */}
-          <div className="bg-gray-50 rounded-md px-3 py-2 text-sm text-gray-500">
-            상태: <span className="text-green-600 font-medium">진행중 (자동 설정)</span>
+          <div className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
+            상태: <span className="text-emerald-600 font-medium">진행중 (자동 설정)</span>
           </div>
-        </div>
+        </DialogBody>
 
-        <div className="flex gap-2 mt-6">
-          <button
-            onClick={onClose}
-            className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 text-sm rounded-md hover:bg-gray-50 transition-colors"
-          >
-            취소
-          </button>
-          <button
-            onClick={submit}
-            disabled={isSubmitting}
-            className="flex-1 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 disabled:opacity-50 transition-colors"
-          >
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} className="flex-1">취소</Button>
+          <Button onClick={submit} disabled={isSubmitting} className="flex-1">
             {isSubmitting ? '등록 중...' : '등록'}
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </DialogRoot>
   )
 }
