@@ -1,12 +1,13 @@
-import { useMemo, useState, useCallback } from 'react'
+import { useState, useCallback } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { disassemble, getChoseong } from 'es-hangul'
 import { useFilteredData } from '@/shared/hooks/useFilteredData'
 import { patchCampaignStatus } from '@/shared/api/campaigns'
 import { calcCTR, calcCPC, calcROAS } from '@/shared/lib/metrics'
 import type { Campaign, DailyStat, CampaignStatus } from '@/entities/campaign'
 
 export type SortKey = 'startDate' | 'budget' | 'ctr' | 'cpc' | 'roas'
-export type SortDir = 'asc' | 'desc'
+export type SortDir = 'asc' | 'desc' | null   // null = 정렬 없음
 
 export interface CampaignRow extends Campaign {
   totalCost: number
@@ -15,7 +16,74 @@ export interface CampaignRow extends Campaign {
   roas: number
 }
 
-const PAGE_SIZE = 10
+export const PAGE_SIZE_OPTIONS = [10, 30, 50, 100] as const
+export type PageSizeOption = (typeof PAGE_SIZE_OPTIONS)[number]
+
+/** 초성/완성형 혼합 한글 검색 (es-hangul) */
+function matchHangul(text: string, query: string): boolean {
+  const q = query.trim().toLowerCase()
+  if (!q) return true
+  // 초성만 입력된 경우 (ㄱ-ㅎ)
+  if (/^[ㄱ-ㅎ]+$/.test(q)) {
+    return getChoseong(text).includes(q)
+  }
+  // 완성형 + 중간 조합 — disassemble 비교
+  return disassemble(text.toLowerCase()).includes(disassemble(q))
+}
+
+function buildRows(campaigns: Campaign[], dailyStats: DailyStat[]): CampaignRow[] {
+  const statsByCampaign = new Map<string, DailyStat[]>()
+  for (const s of dailyStats) {
+    const list = statsByCampaign.get(s.campaignId) ?? []
+    list.push(s)
+    statsByCampaign.set(s.campaignId, list)
+  }
+
+  return campaigns.map((c) => {
+    const stats = statsByCampaign.get(c.id) ?? []
+    const agg = stats.reduce(
+      (acc, s) => ({
+        impressions: acc.impressions + s.impressions,
+        clicks: acc.clicks + s.clicks,
+        conversions: acc.conversions + s.conversions,
+        cost: acc.cost + s.cost,
+        conversionsValue: acc.conversionsValue + s.conversionsValue,
+      }),
+      { impressions: 0, clicks: 0, conversions: 0, cost: 0, conversionsValue: 0 }
+    )
+    return {
+      ...c,
+      totalCost: agg.cost,
+      ctr: calcCTR(agg),
+      cpc: calcCPC(agg),
+      roas: calcROAS(agg),
+    }
+  })
+}
+
+function applySearch(rows: CampaignRow[], query: string): CampaignRow[] {
+  if (!query.trim()) return rows
+  return rows.filter((r) => matchHangul(r.name, query))
+}
+
+function applySort(rows: CampaignRow[], key: SortKey, dir: SortDir): CampaignRow[] {
+  if (!dir) return rows
+  return [...rows].sort((a, b) => {
+    let va: number, vb: number
+    switch (key) {
+      case 'startDate':
+        va = new Date(a.startDate || '').getTime()
+        vb = new Date(b.startDate || '').getTime()
+        break
+      case 'budget': va = a.totalCost; vb = b.totalCost; break
+      case 'ctr':    va = a.ctr;       vb = b.ctr;       break
+      case 'cpc':    va = a.cpc;       vb = b.cpc;       break
+      case 'roas':   va = a.roas;      vb = b.roas;      break
+      default: return 0
+    }
+    return dir === 'asc' ? va - vb : vb - va
+  })
+}
 
 export function useCampaignTable() {
   const queryClient = useQueryClient()
@@ -25,93 +93,40 @@ export function useCampaignTable() {
   const [sortKey, setSortKey] = useState<SortKey>('startDate')
   const [sortDir, setSortDir] = useState<SortDir>('desc')
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState<PageSizeOption>(10)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [bulkStatus, setBulkStatus] = useState<CampaignStatus>('active')
   const [isUpdating, setIsUpdating] = useState(false)
 
-  const rows: CampaignRow[] = useMemo(() => {
-    const statsByCampaign = new Map<string, DailyStat[]>()
-    dailyStats.forEach((s) => {
-      const list = statsByCampaign.get(s.campaignId) ?? []
-      list.push(s)
-      statsByCampaign.set(s.campaignId, list)
-    })
-
-    return campaigns.map((c) => {
-      const stats = statsByCampaign.get(c.id) ?? []
-      const agg = stats.reduce(
-        (acc, s) => ({
-          impressions: acc.impressions + s.impressions,
-          clicks: acc.clicks + s.clicks,
-          conversions: acc.conversions + s.conversions,
-          cost: acc.cost + s.cost,
-          conversionsValue: acc.conversionsValue + s.conversionsValue,
-        }),
-        { impressions: 0, clicks: 0, conversions: 0, cost: 0, conversionsValue: 0 }
-      )
-      return {
-        ...c,
-        totalCost: agg.cost,
-        ctr: calcCTR(agg),
-        cpc: calcCPC(agg),
-        roas: calcROAS(agg),
-      }
-    })
-  }, [campaigns, dailyStats])
-
-  const searched = useMemo(() => {
-    if (!searchQuery.trim()) return rows
-    const q = searchQuery.toLowerCase()
-    return rows.filter((r) => r.name.toLowerCase().includes(q))
-  }, [rows, searchQuery])
-
-  const sorted = useMemo(() => {
-    return [...searched].sort((a, b) => {
-      let va: number, vb: number
-      switch (sortKey) {
-        case 'startDate':
-          va = new Date(a.startDate || '').getTime()
-          vb = new Date(b.startDate || '').getTime()
-          break
-        case 'budget':
-          va = a.totalCost
-          vb = b.totalCost
-          break
-        case 'ctr':
-          va = a.ctr; vb = b.ctr; break
-        case 'cpc':
-          va = a.cpc; vb = b.cpc; break
-        case 'roas':
-          va = a.roas; vb = b.roas; break
-        default:
-          return 0
-      }
-      return sortDir === 'asc' ? va - vb : vb - va
-    })
-  }, [searched, sortKey, sortDir])
+  // react-compiler가 자동 메모이제이션 처리 → useMemo 제거
+  const rows = buildRows(campaigns, dailyStats)
+  const searched = applySearch(rows, searchQuery)
+  const sorted = applySort(searched, sortKey, sortDir)
 
   const totalCount = searched.length
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE))
-  const paginated = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize))
+  const safePage = Math.min(page, totalPages)
+  const paginated = sorted.slice((safePage - 1) * pageSize, safePage * pageSize)
 
-  const handleSort = useCallback(
-    (key: SortKey) => {
-      if (sortKey === key) {
-        setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
-      } else {
-        setSortKey(key)
-        setSortDir('desc')
-      }
-      setPage(1)
-    },
-    [sortKey]
-  )
+  // 정렬: 다른 컬럼 클릭 → desc 시작 / 같은 컬럼 반복: desc → asc → null(해제)
+  const handleSort = useCallback((key: SortKey) => {
+    if (sortKey !== key) {
+      setSortKey(key)
+      setSortDir('desc')
+    } else {
+      setSortDir((d) => {
+        if (d === 'desc') return 'asc'
+        if (d === 'asc') return null
+        return 'desc'
+      })
+    }
+    setPage(1)
+  }, [sortKey])
 
   const toggleSelect = useCallback((id: string) => {
     setSelectedIds((prev) => {
       const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
+      if (next.has(id)) { next.delete(id) } else { next.add(id) }
       return next
     })
   }, [])
@@ -139,12 +154,20 @@ export function useCampaignTable() {
     setPage(1)
   }, [])
 
+  const handlePageSize = useCallback((size: PageSizeOption) => {
+    setPageSize(size)
+    setPage(1)
+    setSelectedIds(new Set())
+  }, [])
+
   return {
     rows: paginated,
     totalCount,
     totalPages,
     page,
     setPage,
+    pageSize,
+    handlePageSize,
     sortKey,
     sortDir,
     handleSort,
