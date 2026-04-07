@@ -4,6 +4,8 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Sector } from 'recha
 import type { SectorProps } from 'recharts'
 import { usePlatformDonutData, type DonutMetric } from '../model/usePlatformDonutData'
 import { formatNumber, formatPercent } from '@/shared/lib/format'
+import { Button } from '@/components/ui/button'
+import { exportToCsv } from '@/shared/lib/exportCsv'
 import type { Platform } from '@/entities/campaign'
 
 interface TooltipPayload {
@@ -59,7 +61,7 @@ export function PlatformDonutChart() {
           <h2 className="text-sm font-semibold text-gray-900">플랫폼별 성과</h2>
           <p className="text-xs text-gray-400 mt-0.5">클릭 시 글로벌 필터에 반영됩니다</p>
         </div>
-        <div className="flex gap-1">
+        <div className="flex items-center gap-1">
           {(Object.keys(METRIC_LABELS) as DonutMetric[]).map((metric) => (
             <button
               key={metric}
@@ -73,6 +75,23 @@ export function PlatformDonutChart() {
               {METRIC_LABELS[metric]}
             </button>
           ))}
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            onClick={() =>
+              exportToCsv('플랫폼별_성과', [
+                { header: '플랫폼', accessor: (r: { platform: string; value: number; percent: number }) => r.platform },
+                { header: '값', accessor: (r) => r.value },
+                { header: '비중(%)', accessor: (r) => r.percent.toFixed(2) },
+              ], chartData)
+            }
+            title="CSV 다운로드"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+          </Button>
         </div>
       </div>
 

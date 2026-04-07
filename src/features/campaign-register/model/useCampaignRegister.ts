@@ -1,8 +1,7 @@
 import { useState, useCallback } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
-import { createCampaign } from '@/shared/api/campaigns'
+import { useCampaignStore } from '@/shared/store/campaignStore'
 import { generateId } from '@/shared/lib/format'
-import type { Platform } from '@/entities/campaign'
+import type { Platform, CampaignStatus } from '@/entities/campaign'
 
 export interface RegisterForm {
   name: string
@@ -84,7 +83,7 @@ function validateForm(form: RegisterForm): FormErrors {
 }
 
 export function useCampaignRegister(onSuccess: () => void) {
-  const queryClient = useQueryClient()
+  const addCampaign = useCampaignStore((s) => s.addCampaign)
   const [form, setForm] = useState<RegisterForm>(INITIAL_FORM)
   const [errors, setErrors] = useState<FormErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -94,7 +93,7 @@ export function useCampaignRegister(onSuccess: () => void) {
     setErrors((prev) => ({ ...prev, [key]: undefined }))
   }, [])
 
-  const submit = useCallback(async () => {
+  const submit = useCallback(() => {
     const validationErrors = validateForm(form)
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors)
@@ -104,25 +103,22 @@ export function useCampaignRegister(onSuccess: () => void) {
     setIsSubmitting(true)
     try {
       const prefix = form.platform === 'Google' ? 'GGL' : form.platform === 'Meta' ? 'META' : 'NAV'
-      await createCampaign({
+      addCampaign({
         id: generateId(prefix),
         name: form.name.trim(),
         platform: form.platform as Platform,
-        status: 'active',
+        status: 'active' as CampaignStatus,
         budget: parseInt(form.budget, 10),
         startDate: form.startDate,
         endDate: form.endDate,
       })
-      await queryClient.invalidateQueries({ queryKey: ['campaigns'] })
       setForm(INITIAL_FORM)
       setErrors({})
       onSuccess()
-    } catch {
-      setErrors({ name: '등록 중 오류가 발생했습니다. 다시 시도해주세요.' })
     } finally {
       setIsSubmitting(false)
     }
-  }, [form, queryClient, onSuccess])
+  }, [form, addCampaign, onSuccess])
 
   const reset = useCallback(() => {
     setForm(INITIAL_FORM)

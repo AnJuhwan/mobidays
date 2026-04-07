@@ -1,8 +1,7 @@
 import { useState, useCallback } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import { disassemble, getChoseong } from 'es-hangul'
 import { useFilteredData } from '@/shared/hooks/useFilteredData'
-import { patchCampaignStatus } from '@/shared/api/campaigns'
+import { useCampaignStore } from '@/shared/store/campaignStore'
 import { calcCTR, calcCPC, calcROAS } from '@/shared/lib/metrics'
 import type { Campaign, DailyStat, CampaignStatus } from '@/entities/campaign'
 
@@ -86,7 +85,7 @@ function applySort(rows: CampaignRow[], key: SortKey, dir: SortDir): CampaignRow
 }
 
 export function useCampaignTable() {
-  const queryClient = useQueryClient()
+  const overrideManyStatuses = useCampaignStore((s) => s.overrideManyStatuses)
   const { campaigns, dailyStats, isLoading } = useFilteredData()
 
   const [searchQuery, setSearchQuery] = useState('')
@@ -141,13 +140,12 @@ export function useCampaignTable() {
     if (selectedIds.size === 0) return
     setIsUpdating(true)
     try {
-      await Promise.all([...selectedIds].map((id) => patchCampaignStatus(id, bulkStatus)))
-      await queryClient.invalidateQueries({ queryKey: ['campaigns'] })
+      overrideManyStatuses([...selectedIds], bulkStatus)
       setSelectedIds(new Set())
     } finally {
       setIsUpdating(false)
     }
-  }, [selectedIds, bulkStatus, queryClient])
+  }, [selectedIds, bulkStatus, overrideManyStatuses])
 
   const handleSearch = useCallback((q: string) => {
     setSearchQuery(q)
@@ -163,6 +161,7 @@ export function useCampaignTable() {
   return {
     rows: paginated,
     totalCount,
+    pageCount: paginated.length,
     totalPages,
     page,
     setPage,

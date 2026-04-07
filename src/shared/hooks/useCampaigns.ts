@@ -2,9 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 import { fetchCampaigns } from '@/shared/api/campaigns'
 import { fetchDailyStats } from '@/shared/api/dailyStats'
 import { normalizeCampaign, normalizeDailyStat } from '@/entities/campaign'
+import { useCampaignStore } from '@/shared/store/campaignStore'
 
 export function useCampaigns() {
-  return useQuery({
+  const { added, statusOverrides } = useCampaignStore()
+
+  const query = useQuery({
     queryKey: ['campaigns'],
     queryFn: async () => {
       const raw = await fetchCampaigns()
@@ -12,6 +15,18 @@ export function useCampaigns() {
     },
     staleTime: 0,
   })
+
+  // Merge: apply status overrides to API campaigns, then append in-memory added
+  const data = query.data
+    ? [
+        ...query.data.map((c) =>
+          statusOverrides[c.id] ? { ...c, status: statusOverrides[c.id] } : c
+        ),
+        ...added,
+      ]
+    : undefined
+
+  return { ...query, data }
 }
 
 export function useDailyStats() {
