@@ -176,25 +176,46 @@ export function CampaignTable({ onRegister }: { onRegister: () => void }) {
     <div className="bg-card rounded-xl border border-border shadow-xs overflow-hidden">
 
       {/* ── 헤더 툴바 ── */}
-      <div className="px-4 sm:px-6 py-3.5 border-b border-border flex flex-wrap items-center gap-3">
-        <h2 className="text-sm font-semibold text-foreground whitespace-nowrap">캠페인 관리</h2>
-        <div className="flex-1 min-w-36">
-          <Input placeholder="캠페인명 검색 (초성/자음 조합 가능)" value={searchQuery} onChange={(e) => handleSearch(e.target.value)} className="h-8" />
+      <div className="px-4 sm:px-6 py-3 border-b border-border flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+        {/* 1행: 제목 + 버튼들 */}
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-foreground whitespace-nowrap">캠페인 관리</h2>
+          <span className="text-xs text-muted-foreground whitespace-nowrap">{rows.length}/{totalCount}건</span>
+          <div className="ml-auto flex items-center gap-1.5 sm:hidden">
+            <SelectRoot value={String(pageSize)} onValueChange={(v) => handlePageSize(Number(v) as PageSizeOption)}>
+              <SelectTrigger className="h-7 w-16 text-xs"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {PAGE_SIZE_OPTIONS.map((n) => <SelectItem key={n} value={String(n)}>{n}개</SelectItem>)}
+              </SelectContent>
+            </SelectRoot>
+            <Button size="sm" onClick={onRegister} className="whitespace-nowrap h-7 px-2.5 text-xs">등록</Button>
+            <Button size="sm" variant="outline" onClick={handleExport} className="h-7 w-7 p-0">
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+            </Button>
+          </div>
         </div>
-        <span className="text-xs text-muted-foreground whitespace-nowrap">{rows.length} / {totalCount}건</span>
-        <SelectRoot value={String(pageSize)} onValueChange={(v) => handlePageSize(Number(v) as PageSizeOption)}>
-          <SelectTrigger className="h-8 w-20 text-xs"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {PAGE_SIZE_OPTIONS.map((n) => <SelectItem key={n} value={String(n)}>{n}개</SelectItem>)}
-          </SelectContent>
-        </SelectRoot>
-        <Button size="sm" onClick={onRegister} className="whitespace-nowrap ml-auto">캠페인 등록</Button>
-        <Button size="sm" variant="outline" onClick={handleExport} className="whitespace-nowrap gap-1.5">
-          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-          </svg>
-          {selectedIds.size > 0 ? `선택 ${selectedIds.size}건` : '전체'} 내보내기
-        </Button>
+        {/* 2행: 검색 */}
+        <div className="flex-1 min-w-0">
+          <Input placeholder="캠페인명 검색" value={searchQuery} onChange={(e) => handleSearch(e.target.value)} className="h-8 w-full" />
+        </div>
+        {/* 데스크탑 전용 버튼 */}
+        <div className="hidden sm:flex sm:items-center sm:gap-2 sm:ml-auto">
+          <SelectRoot value={String(pageSize)} onValueChange={(v) => handlePageSize(Number(v) as PageSizeOption)}>
+            <SelectTrigger className="h-8 w-20 text-xs"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {PAGE_SIZE_OPTIONS.map((n) => <SelectItem key={n} value={String(n)}>{n}개</SelectItem>)}
+            </SelectContent>
+          </SelectRoot>
+          <Button size="sm" onClick={onRegister} className="whitespace-nowrap">캠페인 등록</Button>
+          <Button size="sm" variant="outline" onClick={handleExport} className="whitespace-nowrap gap-1.5">
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            {selectedIds.size > 0 ? `선택 ${selectedIds.size}건` : '전체'} 내보내기
+          </Button>
+        </div>
       </div>
 
       {/* ── 일괄 변경 바 ── */}
