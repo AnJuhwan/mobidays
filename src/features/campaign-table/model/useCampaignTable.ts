@@ -65,8 +65,8 @@ function applySearch(rows: CampaignRow[], query: string): CampaignRow[] {
   return rows.filter((r) => matchHangul(r.name, query))
 }
 
-function applySort(rows: CampaignRow[], key: SortKey, dir: SortDir): CampaignRow[] {
-  if (!dir) return rows
+function applySort(rows: CampaignRow[], key: SortKey | null, dir: SortDir): CampaignRow[] {
+  if (!dir || !key) return rows
   return [...rows].sort((a, b) => {
     let va: number, vb: number
     switch (key) {
@@ -89,8 +89,8 @@ export function useCampaignTable() {
   const { campaigns, dailyStats, isLoading } = useFilteredData()
 
   const [searchQuery, setSearchQuery] = useState('')
-  const [sortKey, setSortKey] = useState<SortKey>('startDate')
-  const [sortDir, setSortDir] = useState<SortDir>('desc')
+  const [sortKey, setSortKey] = useState<SortKey | null>(null)
+  const [sortDir, setSortDir] = useState<SortDir>(null)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState<PageSizeOption>(10)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -100,7 +100,7 @@ export function useCampaignTable() {
   // react-compiler가 자동 메모이제이션 처리 → useMemo 제거
   const rows = buildRows(campaigns, dailyStats)
   const searched = applySearch(rows, searchQuery)
-  const sorted = applySort(searched, sortKey, sortDir)
+  const sorted = applySort(searched, sortKey as SortKey | null, sortDir)
 
   const totalCount = searched.length
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize))
@@ -113,14 +113,12 @@ export function useCampaignTable() {
       setSortKey(key)
       setSortDir('desc')
     } else {
-      setSortDir((d) => {
-        if (d === 'desc') return 'asc'
-        if (d === 'asc') return null
-        return 'desc'
-      })
+      if (sortDir === 'desc') { setSortDir('asc') }
+      else if (sortDir === 'asc') { setSortDir(null); setSortKey(null) }
+      else { setSortDir('desc'); setSortKey(key) }
     }
     setPage(1)
-  }, [sortKey])
+  }, [sortKey, sortDir])
 
   const toggleSelect = useCallback((id: string) => {
     setSelectedIds((prev) => {

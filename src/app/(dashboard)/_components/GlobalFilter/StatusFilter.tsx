@@ -22,7 +22,7 @@ export function StatusFilter() {
           <Button
             key={value}
             size="sm"
-            variant={statuses.includes(value) ? 'default' : 'outline'}
+            variant={statuses.length === 0 || statuses.includes(value) ? 'default' : 'outline'}
             onClick={() => toggleStatus(value)}
           >
             {label}

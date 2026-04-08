@@ -13,9 +13,9 @@ const METRIC_LABELS: Record<DonutMetric, string> = {
 }
 
 const PLATFORM_COLORS: Record<Platform, string> = {
-  Google: '#4285f4',
-  Meta: '#1877f2',
-  Naver: '#03c75a',
+  Google: '#4285f4',   // Google Blue
+  Meta:   '#a855f7',   // Purple — Google Blue와 명확히 구별
+  Naver:  '#03c75a',   // Naver Green
 }
 
 export function usePlatformDonutData() {

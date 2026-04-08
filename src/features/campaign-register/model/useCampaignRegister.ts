@@ -103,15 +103,18 @@ export function useCampaignRegister(onSuccess: () => void) {
     setIsSubmitting(true)
     try {
       const prefix = form.platform === 'Google' ? 'GGL' : form.platform === 'Meta' ? 'META' : 'NAV'
-      addCampaign({
-        id: generateId(prefix),
-        name: form.name.trim(),
-        platform: form.platform as Platform,
-        status: 'active' as CampaignStatus,
-        budget: parseInt(form.budget, 10),
-        startDate: form.startDate,
-        endDate: form.endDate,
-      })
+      addCampaign(
+        {
+          id: generateId(prefix),
+          name: form.name.trim(),
+          platform: form.platform as Platform,
+          status: 'active' as CampaignStatus,
+          budget: parseInt(form.budget, 10),
+          startDate: form.startDate,
+          endDate: form.endDate,
+        },
+        parseInt(form.cost, 10) || 0
+      )
       setForm(INITIAL_FORM)
       setErrors({})
       onSuccess()

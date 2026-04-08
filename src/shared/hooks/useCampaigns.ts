@@ -16,13 +16,13 @@ export function useCampaigns() {
     staleTime: 0,
   })
 
-  // Merge: apply status overrides to API campaigns, then append in-memory added
+  // Merge: prepend in-memory added, then apply status overrides to API campaigns
   const data = query.data
     ? [
+        ...added,
         ...query.data.map((c) =>
           statusOverrides[c.id] ? { ...c, status: statusOverrides[c.id] } : c
         ),
-        ...added,
       ]
     : undefined
 
