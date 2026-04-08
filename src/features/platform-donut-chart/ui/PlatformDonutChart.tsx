@@ -19,15 +19,9 @@ interface TooltipProps {
 const renderActiveShape = (props: SectorProps) => {
   const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill } = props
   return (
-    <Sector
-      cx={cx}
-      cy={cy}
-      innerRadius={innerRadius}
+    <Sector cx={cx} cy={cy} innerRadius={innerRadius}
       outerRadius={(outerRadius ?? 0) + 6}
-      startAngle={startAngle}
-      endAngle={endAngle}
-      fill={fill}
-    />
+      startAngle={startAngle} endAngle={endAngle} fill={fill} />
   )
 }
 
@@ -44,24 +38,20 @@ const CustomTooltip = ({ active, payload }: TooltipProps) => {
 }
 
 const METRIC_LABELS: Record<DonutMetric, string> = {
-  cost: '비용',
-  impressions: '노출수',
-  clicks: '클릭수',
-  conversions: '전환수',
+  cost: '비용', impressions: '노출수', clicks: '클릭수', conversions: '전환수',
 }
 
 export function PlatformDonutChart() {
-  const { chartData, activeMetric, setActiveMetric, handlePieClick, isLoading } =
-    usePlatformDonutData()
+  const { chartData, activeMetric, setActiveMetric, handlePieClick, isLoading } = usePlatformDonutData()
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 flex flex-col">
-      <div className="flex items-center justify-between mb-5">
+    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 sm:p-6 flex flex-col">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-5">
         <div>
           <h2 className="text-sm font-semibold text-gray-900">플랫폼별 성과</h2>
           <p className="text-xs text-gray-400 mt-0.5">클릭 시 글로벌 필터에 반영됩니다</p>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 flex-wrap">
           {(Object.keys(METRIC_LABELS) as DonutMetric[]).map((metric) => (
             <button
               key={metric}
@@ -76,17 +66,14 @@ export function PlatformDonutChart() {
             </button>
           ))}
           <Button
-            size="icon-sm"
-            variant="ghost"
-            onClick={() =>
-              exportToCsv('플랫폼별_성과', [
-                { header: '플랫폼', accessor: (r: { platform: string; value: number; percent: number }) => r.platform },
-                { header: '값', accessor: (r) => r.value },
-                { header: '비중(%)', accessor: (r) => r.percent.toFixed(2) },
-              ], chartData)
-            }
+            size="icon-sm" variant="ghost"
+            onClick={() => exportToCsv('플랫폼별_성과', [
+              { header: '플랫폼', accessor: (r: { platform: string; value: number; percent: number }) => r.platform },
+              { header: '값',     accessor: (r) => r.value },
+              { header: '비중(%)', accessor: (r) => r.percent.toFixed(2) },
+            ], chartData)}
             title="CSV 다운로드"
-            className="text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground shrink-0"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -96,46 +83,34 @@ export function PlatformDonutChart() {
       </div>
 
       {isLoading ? (
-        <div className="flex-1 flex items-center justify-center min-h-70">
+        <div className="flex-1 flex items-center justify-center min-h-60">
           <div className="w-6 h-6 border-2 border-gray-200 border-t-blue-500 rounded-full animate-spin" />
         </div>
       ) : chartData.length === 0 ? (
-        <div className="flex-1 flex items-center justify-center min-h-70 text-sm text-gray-400">
+        <div className="flex-1 flex items-center justify-center min-h-60 text-sm text-gray-400">
           데이터가 없습니다
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          <ResponsiveContainer width="100%" height={220}>
+          <ResponsiveContainer width="100%" height={200}>
             <PieChart>
               <Pie
-                data={chartData}
-                cx="50%"
-                cy="50%"
-                innerRadius={65}
-                outerRadius={95}
-                dataKey="value"
-                activeShape={renderActiveShape}
-                onClick={(data) =>
-                  handlePieClick((data as unknown as { platform: string }).platform as Platform)
-                }
+                data={chartData} cx="50%" cy="50%"
+                innerRadius={55} outerRadius={85}
+                dataKey="value" activeShape={renderActiveShape}
+                onClick={(data) => handlePieClick((data as unknown as { platform: string }).platform as Platform)}
                 style={{ cursor: 'pointer' }}
               >
                 {chartData.map(({ platform, color, isActive }) => (
-                  <Cell
-                    key={platform}
-                    fill={color}
-                    opacity={isActive ? 1 : 0.45}
-                    stroke={isActive ? '#fff' : 'none'}
-                    strokeWidth={isActive ? 2 : 0}
-                  />
+                  <Cell key={platform} fill={color} opacity={isActive ? 1 : 0.45}
+                    stroke={isActive ? '#fff' : 'none'} strokeWidth={isActive ? 2 : 0} />
                 ))}
               </Pie>
               <Tooltip content={<CustomTooltip />} />
             </PieChart>
           </ResponsiveContainer>
 
-          {/* 플랫폼별 수치 리스트 */}
-          <div className="space-y-2.5">
+          <div className="space-y-1.5">
             {chartData.map(({ platform, value, percent, color, isActive }) => (
               <button
                 key={platform}
@@ -144,18 +119,10 @@ export function PlatformDonutChart() {
                   isActive ? 'bg-gray-50 ring-1 ring-gray-200' : 'hover:bg-gray-50'
                 }`}
               >
-                <span
-                  className="w-3 h-3 rounded-full shrink-0"
-                  style={{ backgroundColor: color }}
-                />
-                <span className="flex-1 text-sm font-medium text-gray-700">{platform}</span>
-                <span className="text-sm text-gray-900 font-semibold tabular-nums">
-                  {formatNumber(value)}
-                </span>
-                <span
-                  className="text-xs font-medium w-14 text-right tabular-nums"
-                  style={{ color }}
-                >
+                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: color }} />
+                <span className="flex-1 text-sm font-medium text-gray-700 truncate">{platform}</span>
+                <span className="text-sm text-gray-900 font-semibold tabular-nums">{formatNumber(value)}</span>
+                <span className="text-xs font-medium w-12 text-right tabular-nums" style={{ color }}>
                   {formatPercent(percent)}
                 </span>
               </button>

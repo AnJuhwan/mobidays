@@ -16,18 +16,18 @@ interface CardProps {
 
 function KPICard({ label, value, sub, icon, accent, iconColor, isLoading }: CardProps) {
   return (
-    <div className="bg-card rounded-xl border border-border shadow-xs p-4 sm:p-5 flex items-center gap-3 sm:gap-4">
-      <div className={cn('w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0', accent)}>
+    <div className="bg-card rounded-xl border border-border shadow-xs p-3 sm:p-5 flex items-center gap-2.5 sm:gap-4">
+      <div className={cn('w-9 h-9 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0', accent)}>
         <span className={iconColor}>{icon}</span>
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium text-muted-foreground mb-0.5 truncate">{label}</p>
+        <p className="text-[11px] sm:text-xs font-medium text-muted-foreground mb-0.5 truncate">{label}</p>
         {isLoading ? (
-          <div className="h-6 w-20 bg-muted animate-pulse rounded mb-0.5" />
+          <div className="h-5 w-16 bg-muted animate-pulse rounded mb-0.5" />
         ) : (
-          <p className="text-lg sm:text-xl font-bold text-foreground truncate">{value}</p>
+          <p className="text-base sm:text-xl font-bold text-foreground truncate">{value}</p>
         )}
-        <p className="text-xs text-muted-foreground/70 mt-0.5 truncate">{sub}</p>
+        <p className="text-[10px] sm:text-xs text-muted-foreground/70 mt-0.5 truncate">{sub}</p>
       </div>
     </div>
   )
