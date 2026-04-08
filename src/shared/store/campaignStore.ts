@@ -1,16 +1,13 @@
-import { create } from 'zustand'
-import type { Campaign, CampaignStatus } from '@/entities/campaign'
+import { create } from "zustand";
+import type { Campaign, CampaignStatus } from "@/entities/campaign";
 
 interface CampaignStore {
-  /** Newly registered campaigns (in-memory only, resets on refresh) */
-  added: Campaign[]
-  /** Status overrides for existing API campaigns { [id]: newStatus } */
-  statusOverrides: Record<string, CampaignStatus>
-  /** Cost (집행금액) per added campaign id */
-  addedCosts: Record<string, number>
-  addCampaign: (c: Campaign, cost: number) => void
-  overrideStatus: (id: string, status: CampaignStatus) => void
-  overrideManyStatuses: (ids: string[], status: CampaignStatus) => void
+  added: Campaign[];
+  statusOverrides: Record<string, CampaignStatus>;
+  addedCosts: Record<string, number>;
+  addCampaign: (c: Campaign, cost: number) => void;
+  overrideStatus: (id: string, status: CampaignStatus) => void;
+  overrideManyStatuses: (ids: string[], status: CampaignStatus) => void;
 }
 
 export const useCampaignStore = create<CampaignStore>((set) => ({
@@ -26,9 +23,8 @@ export const useCampaignStore = create<CampaignStore>((set) => ({
     set((s) => ({ statusOverrides: { ...s.statusOverrides, [id]: status } })),
   overrideManyStatuses: (ids, status) =>
     set((s) => ({
-      statusOverrides: ids.reduce(
-        (acc, id) => ({ ...acc, [id]: status }),
-        { ...s.statusOverrides }
-      ),
+      statusOverrides: ids.reduce((acc, id) => ({ ...acc, [id]: status }), {
+        ...s.statusOverrides,
+      }),
     })),
-}))
+}));

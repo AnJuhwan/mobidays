@@ -1,23 +1,23 @@
-'use client'
+"use client";
 
-import { Suspense, useState } from 'react'
-import { GlobalFilter } from './_components/GlobalFilter'
-import { KPISummaryCards } from './_components/KPISummaryCards'
-import { DailyTrendChart } from '@/features/daily-trend-chart/ui/DailyTrendChart'
-import { PlatformDonutChart } from '@/features/platform-donut-chart/ui/PlatformDonutChart'
-import { CampaignRankingChart } from '@/features/campaign-ranking-chart/ui/CampaignRankingChart'
-import { CampaignTable } from '@/features/campaign-table/ui/CampaignTable'
-import { CampaignRegisterModal } from '@/features/campaign-register/ui/CampaignRegisterModal'
-import { useFilterSync } from '@/shared/hooks/useFilterSync'
+import { Suspense, useState } from "react";
+import { GlobalFilter } from "./_components/global-filter";
+import { KPISummaryCards } from "./_components/KPISummaryCards";
+import { DailyTrendChart } from "@/features/daily-trend-chart/ui/DailyTrendChart";
+import { PlatformDonutChart } from "@/features/platform-donut-chart/ui/PlatformDonutChart";
+import { CampaignRankingChart } from "@/features/campaign-ranking-chart/ui/CampaignRankingChart";
+import { CampaignTable } from "@/features/campaign-table/ui/CampaignTable";
+import { CampaignRegisterModal } from "@/features/campaign-register/ui/CampaignRegisterModal";
+import { useFilterSync } from "@/shared/hooks/useFilterSync";
 
 /** useSearchParams를 사용하므로 Suspense 경계 안에서만 렌더 */
 function FilterSync() {
-  useFilterSync()
-  return null
+  useFilterSync();
+  return null;
 }
 
 export default function DashboardPage() {
-  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
     <main className="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-6 space-y-3 sm:space-y-5">
@@ -52,5 +52,5 @@ export default function DashboardPage() {
         onClose={() => setIsModalOpen(false)}
       />
     </main>
-  )
+  );
 }
