@@ -1,8 +1,8 @@
 'use client'
 
-import { useKPISummary } from '@/shared/hooks/useKPISummary'
+import { useKPISummary } from '../_hooks/useKPISummary'
 import { formatKRW, formatNumber, formatPercent } from '@/shared/lib/format'
-import { cn } from '@/lib/utils'
+import { cn } from '@/shared/lib/utils'
 
 interface CardProps {
   label: string

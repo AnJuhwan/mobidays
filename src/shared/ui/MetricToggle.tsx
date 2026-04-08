@@ -1,7 +1,7 @@
 'use client'
 
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { Button } from '@/shared/ui/button'
+import { cn } from '@/shared/lib/utils'
 
 interface MetricOption<T extends string> {
   value: T

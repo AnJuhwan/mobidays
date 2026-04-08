@@ -1,14 +1,14 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { GlobalFilter } from "./_components/global-filter";
+import { GlobalFilter } from "./_components/GlobalFilter";
 import { KPISummaryCards } from "./_components/KPISummaryCards";
-import { DailyTrendChart } from "@/features/daily-trend-chart/ui/DailyTrendChart";
-import { PlatformDonutChart } from "@/features/platform-donut-chart/ui/PlatformDonutChart";
-import { CampaignRankingChart } from "@/features/campaign-ranking-chart/ui/CampaignRankingChart";
-import { CampaignTable } from "@/features/campaign-table/ui/CampaignTable";
-import { CampaignRegisterModal } from "@/features/campaign-register/ui/CampaignRegisterModal";
-import { useFilterSync } from "@/shared/hooks/useFilterSync";
+import { DailyTrendChart } from "./_components/DailyTrendChart/DailyTrendChart";
+import { PlatformDonutChart } from "./_components/PlatformDonutChart/PlatformDonutChart";
+import { CampaignRankingChart } from "./_components/CampaignRankingChart/CampaignRankingChart";
+import { CampaignTable } from "./_components/CampaignTable/CampaignTable";
+import { CampaignRegisterModal } from "./_components/CampaignRegisterModal/CampaignRegisterModal";
+import { useFilterSync } from "./_hooks/useFilterSync";
 
 /** useSearchParams를 사용하므로 Suspense 경계 안에서만 렌더 */
 function FilterSync() {
