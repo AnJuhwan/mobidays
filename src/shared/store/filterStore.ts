@@ -14,9 +14,17 @@ export interface FilterState {
   reset: () => void
 }
 
+const ALL_STATUSES: CampaignStatus[] = ['active', 'paused', 'ended']
+const ALL_PLATFORMS: Platform[]      = ['Google', 'Meta', 'Naver']
+
 function getInitialState() {
   const { from, to } = getCurrentMonthRange()
-  return { dateFrom: from, dateTo: to, statuses: [] as CampaignStatus[], platforms: [] as Platform[] }
+  return {
+    dateFrom: from,
+    dateTo: to,
+    statuses: [...ALL_STATUSES] as CampaignStatus[],
+    platforms: [...ALL_PLATFORMS] as Platform[],
+  }
 }
 
 export const useFilterStore = create<FilterState>((set) => ({
@@ -37,3 +45,5 @@ export const useFilterStore = create<FilterState>((set) => ({
   setPlatforms: (platforms) => set({ platforms }),
   reset: () => set(getInitialState()),
 }))
+
+export { ALL_STATUSES, ALL_PLATFORMS }
