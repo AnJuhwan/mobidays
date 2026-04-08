@@ -6,7 +6,9 @@ interface CampaignStore {
   added: Campaign[]
   /** Status overrides for existing API campaigns { [id]: newStatus } */
   statusOverrides: Record<string, CampaignStatus>
-  addCampaign: (c: Campaign) => void
+  /** Cost (집행금액) per added campaign id */
+  addedCosts: Record<string, number>
+  addCampaign: (c: Campaign, cost: number) => void
   overrideStatus: (id: string, status: CampaignStatus) => void
   overrideManyStatuses: (ids: string[], status: CampaignStatus) => void
 }
@@ -14,7 +16,12 @@ interface CampaignStore {
 export const useCampaignStore = create<CampaignStore>((set) => ({
   added: [],
   statusOverrides: {},
-  addCampaign: (c) => set((s) => ({ added: [...s.added, c] })),
+  addedCosts: {},
+  addCampaign: (c, cost) =>
+    set((s) => ({
+      added: [c, ...s.added],
+      addedCosts: cost > 0 ? { ...s.addedCosts, [c.id]: cost } : s.addedCosts,
+    })),
   overrideStatus: (id, status) =>
     set((s) => ({ statusOverrides: { ...s.statusOverrides, [id]: status } })),
   overrideManyStatuses: (ids, status) =>

@@ -22,7 +22,7 @@ export function PlatformFilter() {
           <Button
             key={value}
             size="sm"
-            variant={platforms.includes(value) ? 'default' : 'outline'}
+            variant={platforms.length === 0 || platforms.includes(value) ? 'default' : 'outline'}
             onClick={() => togglePlatform(value)}
           >
             {label}

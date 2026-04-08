@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useCampaigns, useDailyStats } from './useCampaigns'
 import { useFilterStore } from '@/shared/store/filterStore'
+import { useCampaignStore } from '@/shared/store/campaignStore'
 import { isDateInRange } from '@/shared/lib/date'
 import type { Campaign, DailyStat } from '@/entities/campaign'
 
@@ -15,6 +16,7 @@ export function useFilteredData(): FilteredData {
   const { data: campaigns = [], isLoading: cLoading, isError: cError } = useCampaigns()
   const { data: dailyStats = [], isLoading: sLoading, isError: sError } = useDailyStats()
   const { dateFrom, dateTo, statuses, platforms } = useFilterStore()
+  const addedCosts = useCampaignStore((s) => s.addedCosts)
 
   const filteredCampaigns = useMemo(() => {
     return campaigns.filter((c) => {
@@ -42,9 +44,25 @@ export function useFilteredData(): FilteredData {
     )
   }, [dailyStats, filteredCampaignIds, dateFrom, dateTo])
 
+  // Inject synthetic stats for newly added campaigns so their cost is counted in KPIs
+  const syntheticStats = useMemo<DailyStat[]>(() => {
+    return filteredCampaigns
+      .filter((c) => addedCosts[c.id] !== undefined)
+      .map((c) => ({
+        id: `synthetic-${c.id}`,
+        campaignId: c.id,
+        date: dateFrom, // guaranteed within filter range
+        impressions: 0,
+        clicks: 0,
+        conversions: 0,
+        cost: addedCosts[c.id],
+        conversionsValue: 0,
+      }))
+  }, [filteredCampaigns, addedCosts, dateFrom])
+
   return {
     campaigns: filteredCampaigns,
-    dailyStats: filteredDailyStats,
+    dailyStats: [...filteredDailyStats, ...syntheticStats],
     isLoading: cLoading || sLoading,
     isError: cError || sError,
   }
