@@ -129,10 +129,9 @@ export function useCampaignTable() {
   }, [])
 
   const toggleSelectAll = useCallback(() => {
-    setSelectedIds((prev) =>
-      prev.size === paginated.length ? new Set() : new Set(paginated.map((r) => r.id))
-    )
-  }, [paginated])
+    const allSelected = paginated.every((r) => selectedIds.has(r.id))
+    setSelectedIds(allSelected ? new Set() : new Set(paginated.map((r) => r.id)))
+  }, [paginated, selectedIds])
 
   const applyBulkStatus = useCallback(async () => {
     if (selectedIds.size === 0) return
@@ -156,13 +155,18 @@ export function useCampaignTable() {
     setSelectedIds(new Set())
   }, [])
 
+  const handlePageChange = useCallback((newPage: number) => {
+    setPage(newPage)
+    setSelectedIds(new Set())
+  }, [])
+
   return {
     rows: paginated,
     totalCount,
     pageCount: paginated.length,
     totalPages,
     page,
-    setPage,
+    handlePageChange,
     pageSize,
     handlePageSize,
     sortKey,

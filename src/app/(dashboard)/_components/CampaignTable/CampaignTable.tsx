@@ -131,7 +131,7 @@ function SortableHeader({ label, colKey, currentKey, dir, onSort, pinKey, pinned
 // ── 메인 컴포넌트 ─────────────────────────────────────────────────────────────
 export function CampaignTable({ onRegister }: { onRegister: () => void }) {
   const {
-    rows, totalCount, totalPages, page, setPage,
+    rows, totalCount, totalPages, page, handlePageChange,
     pageSize, handlePageSize,
     sortKey, sortDir, handleSort,
     selectedIds, toggleSelect, toggleSelectAll,
@@ -180,7 +180,7 @@ export function CampaignTable({ onRegister }: { onRegister: () => void }) {
         {/* 1행: 제목 + 버튼들 */}
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-semibold text-foreground whitespace-nowrap">캠페인 관리</h2>
-          <span className="text-xs text-muted-foreground whitespace-nowrap">{rows.length}/{totalCount}건</span>
+          <span className="text-xs text-muted-foreground whitespace-nowrap">{(page - 1) * pageSize + rows.length}/{totalCount}건</span>
           <div className="ml-auto flex items-center gap-1.5 sm:hidden">
             <SelectRoot value={String(pageSize)} onValueChange={(v) => handlePageSize(Number(v) as PageSizeOption)}>
               <SelectTrigger className="h-7 w-16 text-xs"><SelectValue /></SelectTrigger>
@@ -248,7 +248,7 @@ export function CampaignTable({ onRegister }: { onRegister: () => void }) {
                 className={cn(thCls(true), 'text-center')}
                 style={{ left: checkLeft, width: COL_WIDTHS.check, minWidth: COL_WIDTHS.check }}
               >
-                <Checkbox checked={rows.length > 0 && selectedIds.size === rows.length} onCheckedChange={toggleSelectAll} />
+                <Checkbox checked={rows.length > 0 && rows.every((r) => selectedIds.has(r.id))} onCheckedChange={toggleSelectAll} />
               </th>
 
               {/* 캠페인명 */}
@@ -386,8 +386,8 @@ export function CampaignTable({ onRegister }: { onRegister: () => void }) {
       {/* ── 페이지네이션 ── */}
       {totalPages > 1 && (
         <div className="px-4 sm:px-6 py-3 border-t border-border flex items-center justify-center gap-1 flex-wrap">
-          <Button variant="ghost" size="icon-sm" onClick={() => setPage(1)} disabled={page === 1} title="첫 페이지">«</Button>
-          <Button variant="ghost" size="icon-sm" onClick={() => setPage(Math.max(1, page - 1))} disabled={page === 1}>‹</Button>
+          <Button variant="ghost" size="icon-sm" onClick={() => handlePageChange(1)} disabled={page === 1} title="첫 페이지">«</Button>
+          <Button variant="ghost" size="icon-sm" onClick={() => handlePageChange(Math.max(1, page - 1))} disabled={page === 1}>‹</Button>
           {Array.from({ length: totalPages }, (_, i) => i + 1)
             .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 2)
             .reduce<(number | '...')[]>((acc, p, idx, arr) => {
@@ -399,11 +399,11 @@ export function CampaignTable({ onRegister }: { onRegister: () => void }) {
               p === '...' ? (
                 <span key={`e${idx}`} className="px-1 text-muted-foreground text-sm">…</span>
               ) : (
-                <Button key={p} variant={page === p ? 'default' : 'ghost'} size="icon-sm" onClick={() => setPage(p as number)}>{p}</Button>
+                <Button key={p} variant={page === p ? 'default' : 'ghost'} size="icon-sm" onClick={() => handlePageChange(p as number)}>{p}</Button>
               )
             )}
-          <Button variant="ghost" size="icon-sm" onClick={() => setPage(Math.min(totalPages, page + 1))} disabled={page === totalPages}>›</Button>
-          <Button variant="ghost" size="icon-sm" onClick={() => setPage(totalPages)} disabled={page === totalPages} title="마지막 페이지">»</Button>
+          <Button variant="ghost" size="icon-sm" onClick={() => handlePageChange(Math.min(totalPages, page + 1))} disabled={page === totalPages}>›</Button>
+          <Button variant="ghost" size="icon-sm" onClick={() => handlePageChange(totalPages)} disabled={page === totalPages} title="마지막 페이지">»</Button>
         </div>
       )}
     </div>
